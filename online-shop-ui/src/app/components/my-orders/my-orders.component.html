@@ -1,0 +1,84 @@
+<h2 class="fw-bold mb-4"><i class="bi bi-receipt me-2"></i>My Order History</h2>
+
+<div *ngIf="orders.length === 0" class="alert alert-info">
+  You haven't placed any orders yet. Go to <a routerLink="/shop">Shop</a> to place your first order!
+</div>
+
+<div *ngIf="orders.length > 0" class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Total Amount</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td class="fw-bold">#{{ order.id }}</td>
+          <td>{{ order.createdAt | date:'medium' }}</td>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="order.status === 'REFUNDED' ? 'bg-danger' : 'bg-warning text-dark'">
+              {{ order.status }}
+            </span>
+          </td>
+          <td class="fw-bold text-success">${{ order.totalAmount }}</td>
+          <td class="text-end d-flex justify-content-end gap-2">
+            <button class="btn btn-outline-primary btn-sm" (click)="viewItems(order.id)">
+              View Items
+            </button>
+
+            <button
+              class="btn btn-outline-danger btn-sm"
+              [disabled]="order.status === 'REFUNDED'"
+              (click)="refundOrder(order.id)">
+              {{ order.status === 'REFUNDED' ? 'Refunded' : 'Refund' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Order Items Details Box -->
+<div *ngIf="selectedOrderId" class="card shadow-sm border-primary mb-4">
+  <div class="card-header bg-primary text-white fw-bold">
+    Items in Order #{{ selectedOrderId }}
+  </div>
+  <div class="card-body">
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th>Product ID</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of selectedOrderItems">
+          <td>#{{ item.productId }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>${{ item.unitPrice }}</td>
+          <td class="fw-bold">${{ (item.unitPrice || 0) * item.quantity }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pagination -->
+<div *ngIf="totalPages > 1" class="d-flex justify-content-end gap-2">
+  <button class="btn btn-outline-secondary btn-sm" [disabled]="pageNumber === 0" (click)="changePage(pageNumber - 1)">
+    Previous
+  </button>
+  <button class="btn btn-outline-secondary btn-sm" [disabled]="pageNumber + 1 >= totalPages" (click)="changePage(pageNumber + 1)">
+    Next
+  </button>
+</div>
